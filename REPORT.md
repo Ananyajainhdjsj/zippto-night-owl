@@ -89,5 +89,28 @@
 1. **Do Night Users Order More During the Day?** No. Night-active users placed **3.4391** day orders/user vs. **3.4373** for non-night users ($p = 0.960$).
 2. **4-Week Night Demand Forecast (Weeks 17–20):** Linear trend on Weeks 9–16 (`[3946, 3766, 3791, 3560, 3538, 3637, 3567, 3538]`, slope = -51.61 orders/week, $R^2 = 0.705$) projects **3,436** (W17), **3,384** (W18), **3,332** (W19), and **3,281** (W20) night orders.
 3. **Store-Level Night Profitability (SQL):** Out of 16 night-enabled stores, **only 1 store (`SBEN01`, Bengaluru)** is net-profitable (+₹636.62 over 56 nights). All 8 stores in Hyderabad and Gurugram lose between -₹62,992 and -₹67,813 each.
+
+| Store ID | City | Night Orders | CM Before Store (₹) | Store Fixed Cost (₹) | Net Night Profit (₹) |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| `SBEN01` | Bengaluru | 2,588 | 129,436.62 | 128,800.00 | **+636.62** |
+| `SBEN03` | Bengaluru | 2,471 | 123,155.88 | 128,800.00 | -5,644.12 |
+| `SBEN00` | Bengaluru | 2,517 | 122,847.38 | 128,800.00 | -5,952.62 |
+| `SBEN02` | Bengaluru | 2,494 | 121,944.40 | 128,800.00 | -6,855.60 |
+| `SMUM02` | Mumbai | 2,311 | 114,261.75 | 128,800.00 | -14,538.25 |
+| `SHYD00` | Hyderabad | 1,260 | 60,986.51 | 128,800.00 | **-67,813.49** |
+
 4. **Promo Code ROI (`NIGHT15` vs `NO_PROMO`, SQL):** `NIGHT15` (5,317 night orders) averages ₹59.82 discount and ₹37.41 CM (before store cost) vs. ₹51.21 for `NO_PROMO` (24,026 orders), with no AOV lift (₹472.33 vs. ₹475.68).
+
+| Promo Code | Night Orders | Avg GMV (₹) | Avg Discount (₹) | Avg CM Before Store (₹) |
+| :--- | ---: | ---: | ---: | ---: |
+| `NO_PROMO` | 24,026 | 475.68 | 0.00 | **51.21** |
+| `NIGHT15` | 5,317 | 472.33 | 59.82 | **37.41** |
+
 5. **Hourly Night Demand Decay (SQL):** 41.9% of night orders occur in Hour 0 (`00:00–01:00`: 12,281 orders), tapering to 10.1% in Hour 3 (`03:00–04:00`: 2,963 orders), while SLA remains ~80% on-time across all 4 hours.
+
+| Hour (IST) | Night Orders | Avg Delivery (mins) | On-Time % | Avg CM Before Store (₹) |
+| :---: | ---: | ---: | ---: | ---: |
+| `0` (00:00–01:00) | 12,281 | 12.48 | 80.93% | 48.85 |
+| `1` (01:00–02:00) | 8,796 | 12.54 | 80.12% | 48.20 |
+| `2` (02:00–03:00) | 5,303 | 12.59 | 79.37% | 48.93 |
+| `3` (03:00–04:00) | 2,963 | 12.46 | 80.02% | 49.24 |

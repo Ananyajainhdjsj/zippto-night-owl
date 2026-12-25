@@ -2,6 +2,12 @@
 
 End-to-end data cleaning, unit economics, A/B experiment readout, SQL analytics, Power BI model, and interactive Streamlit dashboard for **Zippto Night Owl** (00:00–04:00 IST delivery).
 
+## ✨ Project USP & Differentiators
+- **Live Natural-Language-to-SQL Generator:** The Streamlit app doesn't just show static charts—it includes an **"Ask the Data"** tab that displays exact SQL queries and live outputs for all 12 business questions *and* dynamically generates and executes SQLite queries for custom user questions.
+- **Cross-System Deduplication Catch:** Identified that `app` (IST) and `legacy_pos` (UTC) logged 2,569+ duplicate orders with different city casing and timezone formats—catching **3,685** non-test duplicates instead of only 1,133 exact row matches.
+- **Refund Linkage (`-R` Suffix):** Caught that `REFUNDED` rows append `-R` to `order_id` (`O0306630-R`), enabling accurate net GMV and refund rate calculations.
+- **Novelty Effect & Store-Level Granularity:** Proved that `free_delivery` lift decayed from **+36.6% (Week 9)** to **-0.03% (Week 16)**, and pinpointed that **only 1 of 16 night stores (`SBEN01`)** is net-profitable.
+
 ## 📁 Project Structure
 
 ```text
