@@ -1,6 +1,6 @@
 # Zippto Night Owl Analytics (v1.1)
 
-End-to-end data cleaning, unit economics, A/B experiment readout, SQL analytics, Power BI model, and interactive Streamlit dashboard for **Zippto Night Owl** (00:00–04:00 IST delivery).
+End-to-end data cleaning, unit economics, A/B experiment readout, SQL analytics, and interactive Streamlit dashboard for **Zippto Night Owl** (00:00–04:00 IST delivery).
 
 ## ✨ Project USP & Differentiators
 - **Live Natural-Language-to-SQL Generator:** The Streamlit app doesn't just show static charts—it includes an **"Ask the Data"** tab that displays exact SQL queries and live outputs for all 12 business questions *and* dynamically generates and executes SQLite queries for custom user questions.
