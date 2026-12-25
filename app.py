@@ -9,7 +9,7 @@ st.set_page_config(page_title="Zippto Night Owl Analytics", page_icon="🦉", la
 
 @st.cache_data
 def load_data():
-    conn = sqlite3.connect("zippto.db")
+    conn = sqlite3.connect("output/zippto.db")
     orders = pd.read_sql_query("""
         SELECT o.*, c.rider_cost_per_order, e.experiment_group
         FROM orders_delivered o
@@ -18,7 +18,7 @@ def load_data():
     """, conn)
     stores = pd.read_sql_query("SELECT * FROM stores", conn)
     conn.close()
-    with open("cost_sheet.json") as f:
+    with open("input/cost_sheet.json") as f:
         cost = json.load(f)
     orders["net_revenue"] = cost["gross_margin_on_goods"] * (orders["gmv"] - orders["discount"]) + orders["delivery_fee"]
     orders["cm_before_store"] = orders["net_revenue"] - orders["rider_cost_per_order"] - cost["packaging_cost_per_order"]
@@ -265,7 +265,7 @@ GROUP BY e.experiment_group;"""
         st.markdown("**Generated SQL Query:**")
         st.code(sql_to_run, language="sql")
         try:
-            conn = sqlite3.connect("zippto.db")
+            conn = sqlite3.connect("output/zippto.db")
             res_df = pd.read_sql_query(sql_to_run, conn)
             conn.close()
             st.markdown("**Query Output:**")
