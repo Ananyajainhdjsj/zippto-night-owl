@@ -24,9 +24,6 @@ End-to-end data cleaning, unit economics, A/B experiment readout, SQL analytics,
 │   ├── orders_delivered_clean.csv  # 316,981 cleaned delivered orders
 │   ├── orders_refunded_clean.csv   # 10,005 cleaned refunded rows
 │   └── zippto.db                   # SQLite DB for SQL & Streamlit
-├── powerbi/                        # Power BI setup & DAX measures
-│   ├── DAX_Measures.md             # All KPI, margin & experiment DAX
-│   └── PowerBI_Setup_Guide.md      # Star-schema & report page guide
 ├── 01_clean_and_audit.py           # Data quality audit & cleaning pipeline
 ├── 02_questions_and_unit_economics.py # 12 business questions & unit economics
 ├── 03_experiment_and_bonus.py      # A/B experiment, novelty & bonus analyses
