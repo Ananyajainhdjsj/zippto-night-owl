@@ -72,7 +72,7 @@ k4.metric("CM / Order (₹)", f"₹{cm_per_order:,.2f}")
 k5.metric("Repeat Rate", f"{repeat_rate:.1f}%")
 k6.metric("On-Time %", f"{ontime_pct:.1f}%")
 
-tab1, tab2, tab3, tab4 = st.tabs(["📊 Unit Economics & Drill-Down", "🧪 Experiment Readout", "📈 Weekly Trends & Forecast", "💬 Ask the Data"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs(["📊 Unit Economics & Drill-Down", "🧪 Experiment Readout", "📈 Weekly Trends & Forecast", "💬 Ask the Data", "🏗️ System Design & Simulator"])
 
 with tab1:
     c1, c2 = st.columns(2)
@@ -191,7 +191,29 @@ SELECT e.experiment_group,
        ROUND(1.0 * COALESCE(SUM(n.night_orders), 0) / COUNT(DISTINCT e.customer_id), 4) AS night_orders_per_user
 FROM experiment_assignment e
 LEFT JOIN night_by_user n ON e.customer_id = n.customer_id
-GROUP BY e.experiment_group;"""
+GROUP BY e.experiment_group;""",
+        "Bonus: Weekend vs Weekday Night Demand": """SELECT CASE WHEN strftime('%w', date_ist) IN ('0', '5', '6') THEN 'Weekend (Fri-Sun)' ELSE 'Weekday (Mon-Thu)' END AS day_type,
+       COUNT(DISTINCT date_ist) AS nights,
+       COUNT(*) AS night_orders,
+       ROUND(1.0 * COUNT(*) / COUNT(DISTINCT date_ist), 1) AS orders_per_night
+FROM orders_delivered
+WHERE since_launch = 1 AND is_night = 1
+GROUP BY day_type;""",
+        "Bonus: On-Time vs Late Night Refund Rate": """SELECT CASE WHEN delivered_minutes <= promised_minutes THEN 'On-Time' ELSE 'Late' END AS sla_status,
+       COUNT(*) AS orders,
+       ROUND(SUM(gmv), 2) AS gross_gmv,
+       ROUND(ABS(SUM(refund_gmv)), 2) AS refunded_gmv,
+       ROUND(100.0 * ABS(SUM(refund_gmv)) / SUM(gmv), 2) AS refund_rate_pct
+FROM orders_delivered
+WHERE since_launch = 1 AND is_night = 1
+GROUP BY sla_status;""",
+        "Bonus: Customer Tenure vs Night Adoption": """SELECT CASE WHEN c.signup_date >= '2026-09-28' THEN 'New (Post-Launch)' ELSE 'Existing (Pre-Launch)' END AS cohort,
+       COUNT(DISTINCT o.customer_id) AS night_customers,
+       COUNT(*) AS night_orders
+FROM orders_delivered o
+JOIN customers c ON o.customer_id = c.customer_id
+WHERE o.since_launch = 1 AND o.is_night = 1
+GROUP BY cohort;"""
     }
 
     def generate_custom_sql(question: str) -> str:
@@ -272,3 +294,36 @@ GROUP BY e.experiment_group;"""
             st.dataframe(res_df, use_container_width=True)
         except Exception as e:
             st.error(f"SQL Execution Error: {e}")
+
+with tab5:
+    st.subheader("🎛️ Night Owl Breakeven & Pricing Simulator")
+    s1, s2, s3 = st.columns(3)
+    sim_store_cost = s1.slider("Night Store Fixed Cost (₹/store/night)", 500, 3500, 2300, step=100)
+    sim_deliv_fee = s2.slider("Night Delivery Fee (₹/order)", 0, 50, 25, step=5)
+    sim_rider_cost = s3.slider("Night Rider Cost (₹/order)", 30, 80, 58, step=2)
+
+    night_base = df[df["is_night"] == 1]
+    if len(night_base) > 0:
+        avg_goods_margin = (0.22 * (night_base["gmv"] - night_base["discount"])).mean()
+        cm_before_store_sim = avg_goods_margin + sim_deliv_fee - sim_rider_cost - cost["packaging_cost_per_order"]
+        breakeven_orders = sim_store_cost / cm_before_store_sim if cm_before_store_sim > 0 else float("inf")
+        c_sim1, c_sim2, c_sim3 = st.columns(3)
+        c_sim1.metric("Simulated CM Before Store (₹/order)", f"₹{cm_before_store_sim:,.2f}")
+        c_sim2.metric("Breakeven Orders / Store / Night", f"{breakeven_orders:,.1f}" if breakeven_orders != float("inf") else "Never (CM ≤ 0)")
+        actual_orders_per_store_night = len(night_base) / max(1, (n_days * max(1, n_night_stores)))
+        c_sim3.metric("Actual Orders / Store / Night", f"{actual_orders_per_store_night:,.1f}")
+    else:
+        st.info("Select the Night hour band in the sidebar to run the breakeven simulator.")
+
+    st.divider()
+    st.subheader("🏗️ Production System Design (Fixing the Dual-Write & Timezone Bug)")
+    st.markdown("""
+    **Root Cause in Current Architecture:**
+    - `app` (IST) and `legacy_pos` (UTC) dual-write orders independently, causing **3,685+ duplicate `(order_id, status)` rows** with inconsistent city casing (`BLR`, `mumbai`) and mixed timezones around the `00:00–04:00 IST` boundary.
+    - `REFUNDED` events create separate `-R` rows instead of updating an immutable order-ledger state.
+
+    **Target Production Architecture:**
+    1. **Ingestion & Idempotency:** Route both `app` and `legacy_pos` through a unified **API Gateway → Kafka (`orders.raw`)** with an idempotency key on `(order_id, status)` to drop cross-system duplicates at ingestion.
+    2. **Canonical Normalization (Stream / dbt):** Enforce **UTC-everywhere** in storage (`TIMESTAMP WITH TIME ZONE`), convert to `Asia/Kolkata` only at the semantic/BI layer, and map `city` via a strict enum/dimension lookup.
+    3. **Dynamic Night Pricing Service:** Replace flat `free_delivery` with a **margin-aware pricing microservice** that gates free delivery by store-night utilization (e.g., only when a store's night orders exceed breakeven).
+    """)

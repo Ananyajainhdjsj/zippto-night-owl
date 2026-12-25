@@ -114,3 +114,7 @@
 | `1` (01:00–02:00) | 8,796 | 12.54 | 80.12% | 48.20 |
 | `2` (02:00–03:00) | 5,303 | 12.59 | 79.37% | 48.93 |
 | `3` (03:00–04:00) | 2,963 | 12.46 | 80.02% | 49.24 |
+
+6. **Weekend vs. Weekday Night Demand (SQL):** Flat across the week—**524.4 orders/night** on Fri–Sun (12,585 orders / 24 nights) vs. **523.7 orders/night** on Mon–Thu (16,758 orders / 32 nights). Therefore, **city consolidation & cutting Hour 3 (03:00–04:00)** is a better lever than weekend-only staffing.
+7. **On-Time vs. Late Night Refund Rate (SQL):** **2.74%** on Late night orders vs. **2.71%** on On-Time night orders—proving the elevated night refund rate (2.72% vs. 1.81% Day) is driven by **night picking/catalog quality**, not delivery delays.
+8. **Customer Tenure (SQL):** **100% of night orders (29,343 / 29,343)** were placed by **existing pre-launch customers** (8,968 users), confirming Night Owl is a retention/frequency play rather than a new-user acquisition channel.

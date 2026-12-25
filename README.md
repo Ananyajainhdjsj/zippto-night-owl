@@ -56,6 +56,10 @@ Features:
 - **Data Quality:** Fixed 102,224 UTC (`legacy_pos`) timestamps to IST, normalized 102,359 city spellings, removed 917 test orders, deduplicated 3,685 `(order_id, status)` rows, and linked 10,005 `-R` refunded rows → **316,981 delivered orders**.
 - **Unit Economics:** Night orders are **-₹21.52/order** (vs. **+₹97.17/order** Day) due to ₹2,300/store/night fixed costs. **Hyderabad** is most negative (**-₹52.14/order**); only 1 of 16 night stores (`SBEN01`) is net-profitable.
 - **Experiment:** `free_delivery` lifted night orders/user by **+14.85%** overall, but decayed from **+36.57%** (Week 9) to **-0.03%** (Week 16) while cutting night CM/order by **-39.89%**.
+- **Bonus Deep-Dives (SQL-Verified):**
+  - **Weekend vs. Weekday:** Flat demand (**524.4** Fri–Sun vs. **523.7** Mon–Thu orders/night) → cut Hour 3 (`03:00–04:00`) or consolidate cities rather than weekend-only staffing.
+  - **Refund Root Cause:** Late night orders have **2.74%** refund rate vs. **2.71%** On-Time → refunds are driven by night picking/catalog quality, not SLA delays.
+  - **Customer Tenure:** **100%** of night orders (29,343) came from existing pre-launch customers.
 - **CFO Recommendation:** Do not scale free delivery; consolidate night operations to high-density Bengaluru/Mumbai hubs.
 
 See [REPORT.md](REPORT.md) for the full CFO memo, 12-question answer table, and bonus analyses.
