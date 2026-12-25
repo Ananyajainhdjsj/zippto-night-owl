@@ -84,6 +84,10 @@ with tab1:
         hr_agg = df.groupby("hour_ist", as_index=False).agg(orders=("order_id", "count"), cm_before=("cm_before_store", "mean"))
         fig_hr = px.bar(hr_agg, x="hour_ist", y="orders", color="cm_before", title="Hourly Order Volume & CM (Before Store Cost)", color_continuous_scale="RdYlGn")
         st.plotly_chart(fig_hr, use_container_width=True)
+    if len(city_agg) > 0:
+        top_city = city_agg.sort_values("orders", ascending=False).iloc[0]
+        peak_hr = hr_agg.sort_values("orders", ascending=False).iloc[0]
+        st.info(f"**Live Takeaway:** In the current selection (**{total_orders:,}** orders), **{top_city['city']}** leads volume with **{int(top_city['orders']):,}** orders (₹{top_city['cm_before']:.2f} CM/order before store cost). Peak demand occurs at **Hour {int(peak_hr['hour_ist']):02d}:00 IST** (**{int(peak_hr['orders']):,}** orders), and overall CM/order after store costs is **₹{cm_per_order:,.2f}**.")
 
 with tab2:
     night_df = df[df["is_night"] == 1]
@@ -91,6 +95,10 @@ with tab2:
         wk_exp = night_df.groupby(["week_start", "experiment_group"], as_index=False).agg(orders=("order_id", "count"))
         fig_exp = px.line(wk_exp, x="week_start", y="orders", color="experiment_group", markers=True, title="Weekly Night Orders by Experiment Group (Novelty Effect)")
         st.plotly_chart(fig_exp, use_container_width=True)
+        fd_cnt = int((night_df["experiment_group"] == "free_delivery").sum())
+        ct_cnt = int((night_df["experiment_group"] == "control").sum())
+        diff_pct = ((fd_cnt - ct_cnt) / ct_cnt * 100) if ct_cnt > 0 else 0.0
+        st.info(f"**Live Takeaway:** Across the filtered night selection, **free_delivery** placed **{fd_cnt:,}** orders vs. **{ct_cnt:,}** in **control** (**{diff_pct:+.1f}%** raw order difference). Watch the gap narrow week-over-week—a classic novelty decay.")
     else:
         st.info("Select Night hour band (00:00-04:00) to view experiment readout.")
 
@@ -98,6 +106,10 @@ with tab3:
     wk_tot = df.groupby("week_start", as_index=False).agg(orders=("order_id", "count"), net_gmv=("net_gmv", "sum"))
     fig_wk = px.line(wk_tot, x="week_start", y="orders", markers=True, title="Weekly Delivered Orders")
     st.plotly_chart(fig_wk, use_container_width=True)
+    if len(wk_tot) >= 2:
+        first_w, last_w = wk_tot.iloc[0], wk_tot.iloc[-1]
+        chg_pct = ((last_w["orders"] - first_w["orders"]) / first_w["orders"] * 100) if first_w["orders"] > 0 else 0.0
+        st.info(f"**Live Takeaway:** Weekly volume moved from **{int(first_w['orders']):,}** orders ({first_w['week_start']}) to **{int(last_w['orders']):,}** orders ({last_w['week_start']}), a **{chg_pct:+.1f}%** change over the selected window.")
 
 with tab4:
     st.subheader("💬 Ask the Data — SQL Generator & Live Query Runner")
